@@ -21,6 +21,7 @@ Resolve current tool schemas before execution; use returned IDs and pagination. 
 ```
 /octave-get-brand-components <domain-or-url>     # Walk the site and build a brand component kit
 /octave-get-brand-components <domain> refresh    # Force a fresh re-walk, overwriting the cached kit
+/octave-get-brand-components variant <domain> <light|dark> <files>  # Build the brand's other-mode kit from its own decks or documents
 /octave-get-brand-components list                # List saved brand kits
 /octave-get-brand-components show <slug>         # Display a saved kit (and open the gallery)
 /octave-get-brand-components export <slug>       # Zip the cached kit to ~/Desktop/<slug>-brand-kit.zip
@@ -29,7 +30,7 @@ Resolve current tool schemas before execution; use returned IDs and pagination. 
 
 ## How the capture runs
 
-A capture is a fixed pipeline over five agents in `<plugin-root>/agents/brand-kit/`; the capture scripts and `kit_base.css` ship in this skill's `scripts/` and `assets/`, and the procedure the agents follow is in this skill's references: [capture workflow](references/capture-workflow.md), [fidelity gate](references/fidelity-gate.md), [design judgement](references/design-judgement.md). You are the orchestrator: you dispatch, pass file paths, run the scripts that decide, promote, and report. You do not read the evidence pack, write kit files or score renders yourself. `list`, `show`, `export` and `delete` stay in this session ([cache operations](references/cache-operations.md)).
+A capture is a fixed pipeline over five agents in `<plugin-root>/agents/brand-kit/`; the capture scripts and `kit_base.css` ship in this skill's `scripts/` and `assets/`, and the procedure the agents follow is in this skill's references: [capture workflow](references/capture-workflow.md), [fidelity gate](references/fidelity-gate.md), [design judgement](references/design-judgement.md). You are the orchestrator: you dispatch, pass file paths, run the scripts that decide, promote, and report. You do not read the evidence pack, write kit files or score renders yourself. `list`, `show`, `export` and `delete` stay in this session ([cache operations](references/cache-operations.md)). `variant` also stays in this session and follows [variant kits](references/variant-kits.md): it reads documents the person supplied, not the site, and never replaces the brand's own kit.
 
 Four rules hold at every step:
 
@@ -138,7 +139,7 @@ Hosting is the [asset-manager skill](../octave-asset-manager/SKILL.md)'s job; th
 | Input | Value | Why |
 |---|---|---|
 | source | the kit directory only (`manifest.json`, `tokens.css`, `components.html`, `brand-kit.md`, fonts, logos, icons, images) | the publish manifest excludes everything in `RUN_DIR` |
-| identifier | `<slug>-brand-kit` | readable, and how kits published without a category are still found |
+| identifier | `<slug>-brand-kit`, or `<slug>-brand-kit-<variant>` for a variant kit | readable, and how kits published without a category are still found |
 | category | `brand-kit` | what Step 1's asset-store check filters on, so a teammate's next run reuses it |
 | type, entry point | `website`, `components.html` | the gallery is the page |
 | privacy, status | `workspace`, `published` | teammates can reuse it; not public |
@@ -154,6 +155,8 @@ The asset-manager's own rules apply from there (publish manifest, readback, regi
 - [renderer contract](references/renderer-contract.md)
 
 - [capture workflow](references/capture-workflow.md)
+
+- [variant kits](references/variant-kits.md)
 
 - [asset review](references/asset-review.md)
 
@@ -176,5 +179,5 @@ For comparisons, trends or rates, use the [analytics contract](../shared/analyti
 The agents live at `<plugin-root>/agents/brand-kit/`; the scripts and assets they run ship in this skill. Commands address both from the installed plugin root (`<plugin-root>/skills/octave-get-brand-components/scripts/…`) so a dispatched agent resolves the same paths as this session. Inline template JS/CSS into self-contained artifacts; do not add runtime dependencies on the plugin installation.
 
 - Agents, in `<plugin-root>/agents/brand-kit/`: `brand-crawler.md`, `brand-design-analyst.md`, `brand-logo-verifier.md`, `brand-kit-author.md`, `brand-kit-judge.md`
-- Scripts: [prefetch.py](scripts/prefetch.py), [gate_check.py](scripts/gate_check.py), [gate_decide.py](scripts/gate_decide.py), [judge_context.py](scripts/judge_context.py), [render_gallery.py](scripts/render_gallery.py), [render_kit.py](scripts/render_kit.py), [render.py](scripts/render.py), [check_adherence.py](scripts/check_adherence.py), [kit_validation.py](scripts/kit_validation.py), [brand_cache.py](scripts/brand_cache.py), [verify_logos.py](scripts/verify_logos.py), [verify-logos.sh](scripts/verify-logos.sh)
+- Scripts: [prefetch.py](scripts/prefetch.py), [gate_check.py](scripts/gate_check.py), [gate_decide.py](scripts/gate_decide.py), [judge_context.py](scripts/judge_context.py), [render_gallery.py](scripts/render_gallery.py), [render_kit.py](scripts/render_kit.py), [render.py](scripts/render.py), [check_adherence.py](scripts/check_adherence.py), [kit_validation.py](scripts/kit_validation.py), [brand_cache.py](scripts/brand_cache.py), [icon_sheet.py](scripts/icon_sheet.py), [verify_logos.py](scripts/verify_logos.py), [verify-logos.sh](scripts/verify-logos.sh)
 - Assets: [kit_base.css](assets/kit_base.css), [gallery_spec.json](assets/gallery_spec.json), [onepager_spec.json](assets/onepager_spec.json)
