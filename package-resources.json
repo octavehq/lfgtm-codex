@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "version": "2.22.2",
-  "sourceCommit": "322425fbf845647ab87628344fe9235b257a7ba1",
+  "version": "2.22.3",
+  "sourceCommit": "bc7c4b0879f959389a70ed41e94a7416f8abd819",
   "sourceDirty": false,
   "skillPaths": {
     "skills/abm": "skills/octave-abm",
